@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Packs this folder into The Pilgrim's Progress: The Video Game Demo.zip, with the original game, unpacked, in the folder Game,
+# for playing on another computer of yours:
+#   ./make-zip "The Pilgrim's Progress The Video Game DEMO.7z"|Game [FOLDER FOR THE ZIP]
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+title="The Pilgrim's Progress The Video Game Demo"
+[ "$#" -ge 1 ] || { echo 'Usage: ./make-zip "The Pilgrim'\''s Progress The Video Game DEMO.7z"|Game [FOLDER]' >&2; exit 2; }
+from="$(realpath "$1")"
+to="$(realpath -m "${2:-$here/dist}")"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/zip/Game" "$work/zip/nix"
+
+if [ -f "$from" ]; then
+  7z x -y -bso0 -bsp0 -o"$work/files" "$from"
+  from="$work/files"
+fi
+
+# Only these files, unchanged; nothing else ends up in there by accident.
+add() { # SHA-256 NAME
+  if [ "$(sha256sum < "$from/$2" | cut -d' ' -f1)" != "$1" ]; then echo "make-zip: $2 is not the original file" >&2; exit 1; fi
+  mkdir -p "$(dirname "$work/zip/Game/$2")"
+  cp "$from/$2" "$work/zip/Game/$2"
+}
+add 7a3207851e961ce3cc1e9faa3698379c91be64d8a33a4aa54489bef5b66812a3 "The Pilgrim's Progress The Video Game DEMO.exe"
+chmod -R u+rwX,go+rX "$work/zip/Game"
+
+cd "$here"
+cp README.md LICENSE the-pilgrims-progress-demo icon.png package.nix flake.nix flake.lock make-zip "$work/zip/"
+cp nix/module.nix "$work/zip/nix/"
+mkdir -p "$to"
+rm -f "$to/$title.zip"
+(cd "$work/zip" && zip -qr9 "$to/$title.zip" .)
+echo "$to/$title.zip"
