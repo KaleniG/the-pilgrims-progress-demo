@@ -84,7 +84,7 @@ There is also `overlays.default`, which adds `pkgs.the-pilgrims-progress-demo`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool xwayland
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev
 ```
 
 Then, in the folder with this README:
@@ -98,7 +98,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool xorg-x11-server-Xwayland
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -106,7 +106,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool xorg-xwayland
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -114,7 +114,8 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Other Linux
 
 Install Wine 10 or newer with support for 32-bit programs, and `7z` (or `bsdtar`) for the archive,
-`xdotool`, `Xwayland`. Then use the same three commands as for [Debian](#debian-ubuntu-mint).
+`xdotool`, `gcc` with the headers of X11, `Xwayland`. Then use the same three commands as for
+[Debian](#debian-ubuntu-mint).
 
 ## Windows
 
@@ -151,6 +152,9 @@ The game gets a Wine folder of its own. It is not changed in any way.
 
 **Full screen.** The game switches the screen to a small resolution. With Wine's setting
 `EmulateModeset`, Wine enlarges the picture instead, and the real screen stays as it is.
+
+**While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a
+small program, keeps the screen black until the picture is there.
 
 **A screen of its own.** Wine draws the enlarged picture of this game at the left edge of the
 screen, but the mouse acts as if it was in the middle. So the script starts the game in an X server

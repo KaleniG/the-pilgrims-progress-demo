@@ -30,6 +30,7 @@ chmod -R u+rwX,go+rX "$work/zip/Game"
 cd "$here"
 cp README.md LICENSE the-pilgrims-progress-demo icon.png package.nix flake.nix flake.lock make-zip "$work/zip/"
 cp nix/module.nix "$work/zip/nix/"
+cp cover.c "$work/zip/"
 mkdir -p "$to"
 rm -f "$to/$title.zip"
 (cd "$work/zip" && zip -qr9 "$to/$title.zip" .)
